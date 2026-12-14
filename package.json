@@ -4,8 +4,11 @@
   "description": "meh",
   "main": "index.js",
   "dependencies": {
-    "serverless": "^4.23.0",
+    "serverless": "^4.49.0",
     "serverless-python-requirements": "^6.1.2"
+  },
+  "engines": {
+    "node": ">=26"
   },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"

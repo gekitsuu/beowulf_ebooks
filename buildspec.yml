@@ -1,19 +1,24 @@
 version: 0.2
 
+env:
+  variables:
+    NODE_MAJOR: "26"
+    UV_VERSION: "0.10.9"
+
 phases:
+  install:
+    commands:
+      - sudo apt-get update && sudo apt-get install -y ca-certificates curl
+      # Node 26 is the current LTS; the Serverless v4 CLI needs Node 18+.
+      - curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" | sudo -E bash -
+      - sudo apt-get install -y nodejs
+      # Pin uv so lockfile exports are reproducible across builds.
+      - curl -LsSf "https://astral.sh/uv/${UV_VERSION}/install.sh" | sh
+      - export PATH="${HOME}/.local/bin:${PATH}"
   build:
     commands:
-      - sudo apt-get update && sudo apt-get install -y curl build-essential libssl-dev libffi-dev python3-dev
-      - curl -sL https://deb.nodesource.com/setup_6.x | sudo -E bash -
-      - sudo apt-get install -y nodejs
-      - npm install
-      - pip install pipenv
-      - pipenv lock --requirements > requirements.txt
-      - pip install -r requirements.txt
-      - pip install -r requirements.txt -t vendor
-      - export TWITTER_CONSUMER_KEY=$(credstash get twitter.consumer_key)
-      - export TWITTER_CONSUMER_SECRET=$(credstash get twitter.consumer_secret)
-      - export TWITTER_ACCESS_KEY=$(credstash get twitter.access_token_key)
-      - export TWITTER_ACCESS_SECRET=$(credstash get twitter.access_token_secret)
-      - $(npm bin)/sls deploy
-
+      - npm ci
+      # serverless-python-requirements reads requirements.txt, not uv.lock.
+      - uv export --frozen --no-dev --no-emit-project -o requirements.txt
+      # Serverless v4 needs SERVERLESS_ACCESS_KEY in the environment to deploy.
+      - npx sls deploy
