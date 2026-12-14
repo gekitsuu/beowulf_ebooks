@@ -23,4 +23,8 @@ __pycache__
 
 node_modules/
 .vscode
-vendor
+
+# uv
+.venv/
+# Generated from uv.lock at deploy time; uv.lock is the source of truth
+requirements.txt
